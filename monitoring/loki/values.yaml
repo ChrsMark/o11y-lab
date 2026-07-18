@@ -1,0 +1,76 @@
+# Loki values for the o11y-lab.
+# Chart: grafana/loki (7.1.0, app v3.6.8)
+#
+# SingleBinary (monolithic) mode — the whole read/write/backend path in one
+# pod, backed by the shared MinIO for chunks + ruler. Right-sized for a lab:
+# no multi-tenancy, no memcached, no gateway.
+deploymentMode: SingleBinary
+
+loki:
+  # No multi-tenancy — every request uses the default tenant, so Grafana needs
+  # no X-Scope-OrgID header.
+  auth_enabled: false
+
+  commonConfig:
+    replication_factor: 1
+
+  # TSDB index + S3 object store.
+  schemaConfig:
+    configs:
+      - from: "2024-01-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+
+  storage:
+    type: s3
+    bucketNames:
+      chunks: loki-chunks
+      ruler: loki-ruler
+    s3:
+      endpoint: minio.monitoring.svc.cluster.local:9000
+      accessKeyId: minio
+      secretAccessKey: minio123
+      s3ForcePathStyle: true   # MinIO needs path-style addressing
+      insecure: true           # plaintext HTTP to in-cluster MinIO
+
+  limits_config:
+    retention_period: 168h     # 7 days
+    reject_old_samples: true
+    reject_old_samples_max_age: 168h
+    volume_enabled: true
+
+  # Enable retention enforcement (deletion) in the compactor.
+  structuredConfig:
+    compactor:
+      retention_enabled: true
+      delete_request_store: s3
+
+# --- Topology: only the single binary runs -----------------------------------
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 5Gi
+
+# Zero out the scalable/distributed components.
+backend: { replicas: 0 }
+read: { replicas: 0 }
+write: { replicas: 0 }
+
+# --- Trim lab-unfriendly extras ----------------------------------------------
+gateway:
+  enabled: false          # talk to the loki Service directly on :3100
+chunksCache:
+  enabled: false          # default wants ~8Gi memcached
+resultsCache:
+  enabled: false
+minio:
+  enabled: false          # we use the shared MinIO in the monitoring namespace
+lokiCanary:
+  enabled: false          # synthetic log producer — not needed pre-shipper
+test:
+  enabled: false

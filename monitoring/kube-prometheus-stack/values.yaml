@@ -1,0 +1,76 @@
+# kube-prometheus-stack values for the o11y-lab.
+# Chart: prometheus-community/kube-prometheus-stack (87.17.0, operator v0.92.x)
+#
+# Deploys: Prometheus Operator + Prometheus (with Thanos sidecar) + Grafana +
+# Alertmanager + node-exporter + kube-state-metrics.
+#
+# Install with fullnameOverride=kps so resource names are short & stable, e.g.
+# the Thanos sidecar discovery Service becomes `kps-thanos-discovery`.
+fullnameOverride: kps
+
+# --- Prometheus ------------------------------------------------------------
+prometheus:
+  # Headless Service the Thanos Querier uses to discover sidecars over gRPC.
+  thanosService:
+    enabled: true
+
+  prometheusSpec:
+    # Keep only a short window locally; long-term history lives in object
+    # storage and is served back through Thanos.
+    retention: 6h
+    retentionSize: 4GB
+
+    # Identify this Prometheus/cluster on every uploaded block. The operator
+    # additionally injects a per-replica `prometheus_replica` label, which
+    # Thanos uses for deduplication.
+    externalLabels:
+      cluster: o11y-lab
+
+    replicas: 1
+
+    # Thanos sidecar: uploads TSDB blocks to MinIO and exposes the StoreAPI.
+    thanos:
+      objectStorageConfig:
+        existingSecret:
+          name: thanos-objstore
+          key: thanos.yaml
+
+    # Persist the local TSDB via the kind default storageClass.
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+
+# --- Grafana ---------------------------------------------------------------
+grafana:
+  # Lab-only credentials.
+  adminUser: admin
+  adminPassword: passpass
+
+  # Reachable from the host at http://localhost:30080 thanks to the kind
+  # control-plane port mapping (hostPort 30080 -> containerPort 30080).
+  service:
+    type: NodePort
+    nodePort: 30080
+
+  # The chart auto-provisions an in-cluster Prometheus datasource (live view,
+  # default). Add Thanos Query as the global / long-term view.
+  additionalDataSources:
+    - name: Thanos
+      type: prometheus
+      access: proxy
+      url: http://thanos-query.monitoring.svc.cluster.local:9090
+      isDefault: false
+      jsonData:
+        timeInterval: 30s
+
+# --- Trim components not needed for the first pass --------------------------
+# (kept enabled: node-exporter, kube-state-metrics, alertmanager defaults)

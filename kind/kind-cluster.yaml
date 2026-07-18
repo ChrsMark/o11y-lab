@@ -1,0 +1,24 @@
+# kind cluster for the o11y home lab
+# 1 control-plane (primary) + 3 workers (secondary)
+#
+# Usage:
+#   kind create cluster --config kind/kind-cluster.yaml
+#   kubectl cluster-info --context kind-o11y-lab
+#   kind delete cluster --name o11y-lab
+apiVersion: kind.x-k8s.io/v1alpha4
+kind: Cluster
+name: o11y-lab
+nodes:
+  - role: control-plane
+    # Expose common ingress ports from the control-plane node to the host so
+    # we can reach Grafana/Prometheus/etc. via an ingress controller later.
+    extraPortMappings:
+      - containerPort: 30080   # http  (NodePort -> host)
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30443   # https (NodePort -> host)
+        hostPort: 30443
+        protocol: TCP
+  - role: worker
+  - role: worker
+  - role: worker

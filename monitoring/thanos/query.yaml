@@ -1,0 +1,95 @@
+# Thanos Querier — fans out over all StoreAPI endpoints (Prometheus sidecars
+# for recent data, Store Gateway for historical data) and presents a single,
+# deduplicated, global query view. This is what Grafana's "Thanos" datasource
+# points at.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: thanos-query
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: thanos-query
+    app.kubernetes.io/component: query-layer
+    app.kubernetes.io/part-of: o11y-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thanos-query
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: thanos-query
+    app.kubernetes.io/component: query-layer
+    app.kubernetes.io/part-of: o11y-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thanos-query
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thanos-query
+        app.kubernetes.io/component: query-layer
+        app.kubernetes.io/part-of: o11y-lab
+    spec:
+      serviceAccountName: thanos-query
+      containers:
+        - name: thanos-query
+          image: quay.io/thanos/thanos:v0.42.2
+          args:
+            - query
+            - --log.level=info
+            - --log.format=logfmt
+            - --grpc-address=0.0.0.0:10901
+            - --http-address=0.0.0.0:9090
+            # Dedup blocks/series that differ only by the replica label the
+            # Prometheus operator injects.
+            - --query.replica-label=prometheus_replica
+            # StoreAPI endpoints, discovered via DNS SRV records:
+            #   - Prometheus Thanos sidecars (recent, in-memory/local TSDB)
+            - --endpoint=dnssrv+_grpc._tcp.kps-thanos-discovery.monitoring.svc.cluster.local
+            #   - Store Gateway (historical blocks from object storage)
+            - --endpoint=dnssrv+_grpc._tcp.thanos-store.monitoring.svc.cluster.local
+          ports:
+            - name: grpc
+              containerPort: 10901
+            - name: http
+              containerPort: 9090
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-query
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: thanos-query
+    app.kubernetes.io/component: query-layer
+    app.kubernetes.io/part-of: o11y-lab
+spec:
+  selector:
+    app.kubernetes.io/name: thanos-query
+  ports:
+    - name: grpc
+      port: 10901
+      targetPort: grpc
+    - name: http
+      port: 9090
+      targetPort: http
