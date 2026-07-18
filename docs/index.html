@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>o11y-lab · architecture</title>
+  <!-- Set theme before paint to avoid flash -->
+  <script>
+    (function () { var t = localStorage.getItem("o11y-theme"); if (t) document.documentElement.setAttribute("data-theme", t); })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🔭</div>
+      <div>
+        <h1>o11y-lab</h1>
+        <p id="tagline">architecture</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <label class="search" for="q">
+      <span class="ic">🔍</span>
+      <input id="q" type="search" placeholder="Search components…" autocomplete="off" />
+    </label>
+    <nav class="tabs" aria-label="Views">
+      <button class="tab active" data-view="diagram">Diagram</button>
+      <button class="tab" data-view="inventory">Inventory</button>
+      <button class="tab" data-view="pipelines">Pipelines</button>
+      <button class="tab" data-view="roadmap">Roadmap</button>
+    </nav>
+    <button id="theme" class="iconbtn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+  </header>
+
+  <main class="wrap">
+    <!-- Diagram -->
+    <section class="view active" data-view="diagram">
+      <div id="stats" class="stats"></div>
+      <div id="legend" class="legend"></div>
+      <div class="diagram-card">
+        <div class="diagram-scroll">
+          <div id="diagram"></div>
+        </div>
+      </div>
+      <p class="foot" style="text-align:left;padding:12px 4px 0">
+        Tip: hover a node to trace its flows, click to drill down. Toggle a signal in the legend to isolate it.
+      </p>
+    </section>
+
+    <!-- Inventory -->
+    <section class="view" data-view="inventory">
+      <div class="section-head"><h2>Component inventory</h2><p>Click a column to sort · click a row to drill down</p></div>
+      <div class="panel"><div id="inventory" style="overflow-x:auto"></div></div>
+    </section>
+
+    <!-- Pipelines -->
+    <section class="view" data-view="pipelines">
+      <div class="section-head"><h2>Telemetry pipelines</h2><p>End-to-end signal paths</p></div>
+      <div id="pipelines" class="pipes"></div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="view" data-view="roadmap">
+      <div class="section-head"><h2>Roadmap</h2><p>Where the lab is and where it's going</p></div>
+      <div id="roadmap"></div>
+    </section>
+
+    <div class="foot">
+      <span id="rev"></span> · source of truth: <code>docs/data/architecture.js</code> · run <code>make docs</code>
+    </div>
+  </main>
+
+  <!-- Drill-down drawer -->
+  <div id="scrim" class="scrim"></div>
+  <aside id="drawer" class="drawer" aria-label="Component details">
+    <button id="drawer-close" class="iconbtn close" aria-label="Close">✕</button>
+    <div class="dh">
+      <div class="row">
+        <div id="drawer-icon" class="ic">•</div>
+        <div>
+          <h2 id="drawer-title">—</h2>
+          <div id="drawer-role" class="role"></div>
+        </div>
+      </div>
+    </div>
+    <div id="drawer-body" class="db"></div>
+  </aside>
+
+  <!-- Data: architecture.js is the source of truth; generated.js overlays live versions -->
+  <script src="data/architecture.js"></script>
+  <script src="data/generated.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

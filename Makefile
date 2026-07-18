@@ -99,6 +99,20 @@ monitoring-status: ## Show monitoring pods and Thanos StoreAPI endpoints
 grafana: ## Print Grafana URL and credentials
 	@echo "Grafana:  http://localhost:30080  (admin / passpass)"
 
+## --- Docs --------------------------------------------------------------------
+
+DOCS_PORT ?= 8000
+
+.PHONY: docs
+docs: ## Serve the interactive architecture docs at http://localhost:$(DOCS_PORT)
+	-python3 docs/gen/build-data.py
+	@echo "Architecture docs → http://localhost:$(DOCS_PORT)  (Ctrl-C to stop)"
+	cd docs && python3 -m http.server $(DOCS_PORT)
+
+.PHONY: docs-build
+docs-build: ## Refresh the generated docs data (versions) without serving
+	python3 docs/gen/build-data.py
+
 .PHONY: thanos-query-ui
 thanos-query-ui: ## Port-forward the Thanos Query UI to http://localhost:9090
 	kubectl -n $(MON_NS) port-forward svc/thanos-query 9090:9090

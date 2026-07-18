@@ -47,6 +47,19 @@ make cluster-down
 Run `make help` to see all available targets. See
 [`monitoring/README.md`](monitoring/README.md) for the metrics stack details.
 
+## Architecture docs
+
+An interactive architecture site (dark/light, drill-down diagram, inventory,
+pipelines, roadmap) lives in [`docs/`](docs/) and is served locally with:
+
+```bash
+make docs      # → http://localhost:8000
+```
+
+It renders entirely from `docs/data/architecture.js` (the single source of
+truth) and auto-syncs version numbers from the Makefile, so it stays current as
+the lab evolves.
+
 ## Automated dependency updates
 
 Component versions are pinned: the Helm **chart** versions in the `Makefile`
