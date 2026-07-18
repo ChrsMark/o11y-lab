@@ -1,0 +1,154 @@
+/* o11y-lab written docs ("Guide") — traditional sectioned handbook layout.
+   Loaded AFTER styles.css, which provides the design tokens + header styles. */
+
+/* ----------------------------------------------------------------- Shell */
+.docs {
+  max-width: 1200px; margin: 0 auto; padding: 26px;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px;
+  align-items: start;
+}
+
+/* ----------------------------------------------------------------- Sidebar TOC */
+.toc {
+  position: sticky; top: 84px; align-self: start;
+  max-height: calc(100vh - 104px); overflow-y: auto;
+  font-size: 13px; padding-right: 6px;
+}
+.toc-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-mut); margin: 0 0 10px 12px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc > ul > li > a {
+  display: block; padding: 6px 12px; border-radius: var(--radius-sm);
+  color: var(--text-dim); font-weight: 600; border-left: 2px solid transparent;
+  transition: color var(--tr), background var(--tr), border-color var(--tr);
+}
+.toc a:hover { color: var(--text); text-decoration: none; background: var(--surface-2); }
+.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); }
+.toc .sub { margin: 2px 0 8px; }
+.toc .sub a {
+  display: block; padding: 4px 12px 4px 22px; color: var(--text-mut);
+  font-size: 12.5px; font-weight: 500; border-left: 2px solid transparent;
+}
+.toc .sub a:hover { color: var(--text); text-decoration: none; }
+.toc .sub a.active { color: var(--accent); border-left-color: var(--accent); }
+
+/* ----------------------------------------------------------------- Article */
+.article { min-width: 0; }
+.article > section { scroll-margin-top: 84px; margin-bottom: 46px; }
+.article h2 {
+  font-size: 24px; letter-spacing: -.02em; margin: 0 0 6px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.article h3 {
+  font-size: 17px; letter-spacing: -.01em; margin: 30px 0 8px;
+  display: flex; align-items: center; gap: 9px;
+}
+.article h3 .icn { font-size: 19px; }
+.article h4 { font-size: 14px; margin: 20px 0 6px; }
+.article p { line-height: 1.65; font-size: 14.5px; color: var(--text); margin: 12px 0; }
+.article .lead { font-size: 15px; color: var(--text-dim); }
+.article ul, .article ol { line-height: 1.65; font-size: 14px; padding-left: 22px; }
+.article li { margin: 5px 0; }
+.article code {
+  font-family: var(--mono); font-size: 12.5px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 1px 6px;
+}
+.article a code { color: inherit; }
+
+.section-lead { color: var(--text-dim); font-size: 14px; margin-top: 2px; }
+
+/* Anchor links on headings */
+.anchor {
+  opacity: 0; margin-left: 8px; font-weight: 400; color: var(--text-mut);
+  transition: opacity var(--tr); text-decoration: none;
+}
+h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+
+/* ----------------------------------------------------------------- Cards / grids */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; margin: 14px 0;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+
+/* Callout boxes (operations / notes) */
+.callout {
+  border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm); background: var(--surface);
+  padding: 14px 16px; margin: 12px 0;
+}
+.callout.warn { border-left-color: var(--sig-metrics); }
+.callout.info { border-left-color: var(--sig-logs); }
+.callout .c-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+.callout .c-title .tagi { font-size: 15px; }
+.callout p { margin: 6px 0 0; font-size: 13.5px; color: var(--text-dim); }
+
+/* Command rows */
+.cmd-group { margin: 16px 0; }
+.cmd-group > .cg-head { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.cmd-group > .cg-note { font-size: 13px; color: var(--text-dim); margin: 0 0 10px; }
+.cmd-row {
+  display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 14px;
+  padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); margin-bottom: 7px; align-items: baseline;
+}
+.cmd-row .cmd { font-family: var(--mono); font-size: 12.5px; color: var(--accent); font-weight: 600; word-break: break-word; }
+.cmd-row .cmd-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+/* Config-file cards */
+.cfg { margin: 14px 0; }
+.cfg .cfg-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cfg .cfg-head h4 { margin: 0; font-size: 15px; }
+.cfg .path a { font-family: var(--mono); font-size: 12px; }
+.cfg .cfg-sum { font-size: 13.5px; color: var(--text); margin: 8px 0 6px; line-height: 1.55; }
+.cfg ul.hl { margin: 6px 0 0; padding-left: 18px; }
+.cfg ul.hl li { font-size: 13px; color: var(--text-dim); line-height: 1.55; }
+.cfg ul.hl li code { font-size: 12px; }
+
+/* Decision cards */
+.decision { margin: 14px 0; }
+.decision h4 { font-size: 15px; margin: 0 0 8px; }
+.decision .dl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-mut); }
+.decision .choice, .decision .why { font-size: 13.5px; line-height: 1.6; margin: 3px 0 10px; }
+.decision .refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.decision .refs a { font-size: 11.5px; font-family: var(--mono); }
+
+/* Component reference blocks */
+.comp { margin: 10px 0 6px; }
+.comp .kv { display: grid; grid-template-columns: 130px 1fr; gap: 5px 12px; font-size: 13px; margin: 8px 0; }
+.comp .kv dt { color: var(--text-dim); }
+.comp .kv dd { margin: 0; }
+.comp .kv dd.mono { font-family: var(--mono); font-size: 12px; word-break: break-word; }
+.comp .files a { font-family: var(--mono); font-size: 12px; }
+
+/* Tier heading rule inside architecture section */
+.tier-rule {
+  margin: 30px 0 4px; font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text-mut);
+  display: flex; align-items: center; gap: 10px;
+}
+.tier-rule::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* Signal + status badges reuse .badge from styles.css */
+.inline-badges { display: inline-flex; gap: 5px; margin-left: 4px; vertical-align: middle; }
+
+/* Roadmap list reuses .road/.milestone from styles.css */
+
+/* ----------------------------------------------------------------- Responsive */
+@media (max-width: 900px) {
+  .docs { grid-template-columns: 1fr; gap: 20px; }
+  .toc {
+    position: static; max-height: none; padding: 0;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); box-shadow: var(--shadow); padding: 14px;
+  }
+  .toc .sub { display: none; }
+}
+@media (max-width: 640px) {
+  .docs { padding: 16px; }
+  .cmd-row { grid-template-columns: 1fr; gap: 4px; }
+  .comp .kv { grid-template-columns: 1fr; }
+}
