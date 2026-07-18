@@ -22,7 +22,9 @@ tolerations:
 image:
   # Community "k8s" distribution — bundles filelog, k8sattributes, otlphttp, etc.
   repository: otel/opentelemetry-collector-k8s
-  # tag defaults to the chart appVersion (0.156.0)
+  # Pinned explicitly (matches chart 0.165.0's appVersion) instead of floating
+  # with the chart's default. Renovate tracks this tag — see renovate.json.
+  tag: "0.156.0"
 
 # command.name left empty on purpose: the image's own entrypoint (/otelcol-k8s)
 # is correct for this distribution.

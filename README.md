@@ -47,6 +47,24 @@ make cluster-down
 Run `make help` to see all available targets. See
 [`monitoring/README.md`](monitoring/README.md) for the metrics stack details.
 
+## Automated dependency updates
+
+Component versions are pinned: the Helm **chart** versions in the `Makefile`
+(`KPS_VERSION`, `LOKI_VERSION`, `OTELCOL_VERSION`) and the collector **image**
+tag in [`otel-collector/values.yaml`](otel-collector/values.yaml).
+
+[`renovate.json`](renovate.json) configures [Renovate](https://docs.renovatebot.com/)
+to open a PR whenever a new version of any of these is released — e.g. a new
+OpenTelemetry Collector release bumps both the chart (Makefile) and the image
+(values.yaml) in a single grouped PR. The chart versions are tracked via the
+`# renovate:` annotations above each `*_VERSION` line.
+
+> Renovate (unlike Dependabot) can track Helm chart versions stored in Makefile
+> variables and the split `image.repository`/`image.tag` layout in a values file.
+> The config is inert until Renovate runs against the repo — either install the
+> hosted [Renovate GitHub App](https://github.com/apps/renovate), or self-host it
+> via a scheduled GitHub Actions workflow.
+
 ## Cluster layout
 
 The kind cluster (`kind/kind-cluster.yaml`) provisions:
