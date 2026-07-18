@@ -49,16 +49,24 @@ Run `make help` to see all available targets. See
 
 ## Architecture docs
 
-An interactive architecture site (dark/light, drill-down diagram, inventory,
-pipelines, roadmap) lives in [`docs/`](docs/) and is served locally with:
+The [`docs/`](docs/) site documents the lab in two linked views, served locally
+with:
 
 ```bash
-make docs      # → http://localhost:8000
+make docs      # → http://localhost:8000  (handbook at /guide.html)
 ```
 
-It renders entirely from `docs/data/architecture.js` (the single source of
-truth) and auto-syncs version numbers from the Makefile, so it stays current as
-the lab evolves.
+- **Written handbook** ([`docs/guide.html`](docs/guide.html)) — a traditional,
+  sectioned reference (like library docs): overview, commands, a full
+  per-component reference, an annotated configuration reference, the design
+  decisions behind the stack, an operations runbook, and the roadmap.
+- **Interactive map** ([`docs/index.html`](docs/index.html)) — a drill-down
+  diagram, component inventory, pipeline views, and roadmap.
+
+Both render entirely from `docs/data/architecture.js` (the single source of
+truth) and auto-sync version numbers from the Makefile, so they stay current as
+the lab evolves — **whenever the project changes, update `architecture.js` and
+both views follow.**
 
 ## Automated dependency updates
 

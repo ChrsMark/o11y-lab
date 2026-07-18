@@ -107,10 +107,23 @@ Thanos sidecar, store, and compact.
 - kind control-plane maps host ports `30080` (http) / `30443` (https) for NodePort
   access (`kind/kind-cluster.yaml`).
 
-## Architecture docs site
+## Docs site — keep it in sync with every change
 
-`docs/` is an interactive architecture site served via `make docs`. It renders
-entirely from **`docs/data/architecture.js`** (the single source of truth) and
-`make docs`/`make docs-build` runs `docs/gen/build-data.py` to auto-sync version
-numbers from the `Makefile` into `docs/data/generated.js`. When you change the
-stack, update `docs/data/architecture.js` — do not hand-edit generated data.
+`docs/` documents the lab in two views that share one data file:
+- **`docs/guide.html`** — a written, sectioned handbook (overview, commands,
+  per-component reference, configuration reference, design decisions, operations,
+  roadmap), rendered by `assets/guide.js` + `assets/guide.css`.
+- **`docs/index.html`** — the interactive drill-down map, rendered by `assets/app.js`.
+
+Both render entirely from **`docs/data/architecture.js`** — the single source of
+truth. **Any change to the project must be reflected there**, and both views
+follow automatically:
+- New/changed component → edit `components` (+ `flows`, `pipelines`, `roadmap`).
+- New config file or notable choice → add to `configFiles` / `decisions` (the
+  lower, written-docs half of the file) so the handbook stays a complete analysis.
+- New operational caveat → add to `operations`.
+
+`make docs` / `make docs-build` runs `docs/gen/build-data.py` to auto-sync version
+numbers from the `Makefile`/manifests into `docs/data/generated.js` — do not
+hand-edit that generated file. After editing, sanity-check by serving `docs/`
+(`make docs`) and loading both pages.

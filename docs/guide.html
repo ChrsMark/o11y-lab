@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>o11y-lab · documentation</title>
+  <!-- Set theme before paint to avoid flash -->
+  <script>
+    (function () { var t = localStorage.getItem("o11y-theme"); if (t) document.documentElement.setAttribute("data-theme", t); })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/guide.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🔭</div>
+      <div>
+        <h1>o11y-lab</h1>
+        <p id="tagline">documentation</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <nav class="tabs" aria-label="Docs views">
+      <a class="tab active" href="guide.html">Handbook</a>
+      <a class="tab" href="index.html">Interactive map</a>
+    </nav>
+    <button id="theme" class="iconbtn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+  </header>
+
+  <div class="docs">
+    <!-- Table of contents (built by guide.js) -->
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-title">On this page</div>
+      <ul id="toc"></ul>
+    </aside>
+
+    <!-- Written handbook (built by guide.js) -->
+    <main class="article" id="article"></main>
+  </div>
+
+  <div class="foot" style="max-width:1200px;margin:0 auto;padding:0 26px 30px">
+    <span id="rev"></span> · source of truth: <code>docs/data/architecture.js</code> · run <code>make docs</code>
+  </div>
+
+  <!-- Data: architecture.js is the source of truth; generated.js overlays live versions -->
+  <script src="data/architecture.js"></script>
+  <script src="data/generated.js"></script>
+  <script src="assets/guide.js"></script>
+</body>
+</html>
