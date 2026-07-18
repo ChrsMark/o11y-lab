@@ -9,14 +9,17 @@ KUBE_CONTEXT  ?= kind-$(CLUSTER_NAME)
 
 MON_NS        ?= monitoring
 KPS_RELEASE   ?= kps
+# renovate: datasource=helm depName=kube-prometheus-stack registryUrl=https://prometheus-community.github.io/helm-charts
 KPS_VERSION   ?= 87.17.0
 KPS_VALUES    ?= monitoring/kube-prometheus-stack/values.yaml
 
 LOKI_RELEASE  ?= loki
+# renovate: datasource=helm depName=loki registryUrl=https://grafana.github.io/helm-charts
 LOKI_VERSION  ?= 7.1.0
 LOKI_VALUES   ?= monitoring/loki/values.yaml
 
 OTELCOL_RELEASE ?= otel-collector
+# renovate: datasource=helm depName=opentelemetry-collector registryUrl=https://open-telemetry.github.io/opentelemetry-helm-charts
 OTELCOL_VERSION ?= 0.165.0
 OTELCOL_VALUES  ?= otel-collector/values.yaml
 

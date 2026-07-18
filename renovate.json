@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Helm chart versions live in Makefile variables (annotated with `# renovate:` comments) and the collector image tag lives in otel-collector/values.yaml. Dependabot can't track either layout, so Renovate handles both here.",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+
+  "customManagers": [
+    {
+      "description": "Track Helm chart versions stored in Makefile *_VERSION variables via their `# renovate:` annotation (helm datasource).",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Makefile$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+registryUrl=(?<registryUrl>\\S+))?\\s+[A-Z0-9_]+_VERSION\\s*\\?=\\s*(?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "semver"
+    }
+  ],
+
+  "helm-values": {
+    "description": "Scope the built-in helm-values manager to only the collector's values.yaml so it tracks image.repository/image.tag (docker datasource) there, and does not touch sub-image overrides in the kube-prometheus-stack / loki values files (owned by their own charts).",
+    "managerFilePatterns": ["/(^|/)otel-collector/values\\.yaml$/"]
+  },
+
+  "packageRules": [
+    {
+      "description": "Group the collector chart (Makefile) and its image (values.yaml) into one PR so they are reviewed together — the image release train runs slightly ahead of the chart's appVersion.",
+      "groupName": "opentelemetry-collector",
+      "matchDatasources": ["helm", "docker"],
+      "matchPackageNames": [
+        "opentelemetry-collector",
+        "otel/opentelemetry-collector-k8s"
+      ]
+    }
+  ]
+}
